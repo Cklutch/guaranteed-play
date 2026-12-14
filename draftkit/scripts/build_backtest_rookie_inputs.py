@@ -74,6 +74,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
 from draftkit.data_pipeline import normalize_player_name  # noqa: E402
+from draftkit.scripts.college_backfill import apply_college_backfill  # noqa: E402
 from draftkit.scripts.build_risk_variables import (  # noqa: E402
     OFFENSE_CSV as RISK_OFFENSE_CSV,
     TEAM_CODE_ALIASES,
@@ -387,6 +388,8 @@ def build_backtest_rookie_inputs() -> pd.DataFrame:
         ]])
 
     out = pd.concat(frames, ignore_index=True).drop_duplicates(subset=["player_name", "draft_season"])
+    # Fill college inputs the sources above leave blank (see college_backfill.py).
+    out = apply_college_backfill(out)
     return out.sort_values(["draft_season", "draft_pick"]).reset_index(drop=True)
 
 

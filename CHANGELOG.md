@@ -2,6 +2,15 @@
 
 Notable removals and structural changes not obvious from a diff alone. Not a full history — see `git log` for that.
 
+## 2026-12-14
+
+- **College production backfill for the rookie model** — new `data/raw/college_production_backfill.csv` (127 players, 2023–2026 classes) fills the college inputs that were blank for most rookies: WR final-year dominator (66), WR breakout age (73 numeric; players who never reached 20% stay blank, which the model already scores as "none"), RB career dominator (41), and RB forty/weight from nflverse Combine data (12/19). Before this, 65% of WRs and 71% of RBs had no dominator and 85% of WRs had no breakout age, so most rookie scores were draft capital plus neutral defaults.
+  - Method and sources are in `draftkit/scripts/college_backfill.py`'s docstring; the build script is kept at `research/college_backfill/compute_college_backfill.py`. Yards come from cfbfastR play-by-play (yards-only share, same simplification as the rest of the repo), birth dates from nflverse. Checked against 20 WRs with existing official-total dominators: median difference 0.75 points.
+  - `apply_college_backfill()` only fills blank cells, so values computed by the build scripts always win. Both `build_rookie_inputs.py` and `build_backtest_rookie_inputs.py` now call it, so rerunning them keeps the backfill.
+  - `rookie_inputs.csv`, `backtest_rookie_inputs.csv` and `data/processed/rookie_projections.csv` regenerated. Projected tier changes: Jordyn Tyson Complementary → Alpha (67.8 → 75.7), Chase Brown and Blake Corum Committee → Bellcow, Isaac Guerendo Bellcow → Committee.
+  - **Known inconsistencies, not changed here:** the existing 2026 RB dominators (and Jeanty's, Skattebo's) are single-season, while the backfill's are career; Jalen McMillan's existing WR dominator comes from his injury-shortened final season. Weights and tier cutoffs are unchanged.
+  - `test_real_dominator_beats_neutral_default` now checks the neutral default directly, since no 2026 RB is left on it.
+
 ## 2026-08-31
 
 - **Systematic scan for the same class of bug that produced the Quentin Johnston correction below** — user asked "apply these adjustments to the whole board, maybe the same cases are going on elsewhere." Pulled real 2024+2025 season stats live from nflverse (`stats_player_reg_{season}.csv`, `github.com/nflverse/nflverse-data`, no local copy existed — the gitignored `research/validation_v1/data/stats_player_reg_by_season/` this repo's OWN pipeline expects was absent on this machine, which is also why `test_*_archetypes.py` fail here) and compared each drafted-relevant player's proven recent TD rate (17-game pace, using the WEAKER of the two seasons as a conservative floor, min 8 games played to exclude flukes) against `winwithodds`'s 2026 projected TD count. 15 candidates surfaced.

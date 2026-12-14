@@ -18,6 +18,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
 from draftkit.rookie_projection import (  # noqa: E402
+    dominator_score,
     blend_rookie_tag,
     team_context_quality,
 )
@@ -64,10 +65,13 @@ def test_real_dominator_beats_neutral_default():
     higher on the dominator component than a rookie with no real production
     data (neutral 50.0 default, see draftkit/rookie_projection.py). Confirms
     the real data is actually being used, not silently falling back."""
+    # Since college_production_backfill.csv (2026-12-14) every 2026 RB has a
+    # real dominator, so the neutral default is checked directly rather than
+    # by finding an RB still sitting on it.
     real_data_row = _row("Emmett Johnson")
     board = _board()
     no_data_rbs = board[(board["position"] == "RB") & (board["component_dominator"] == 50.0)]
-    assert not no_data_rbs.empty, "expected at least one real RB still on the neutral default"
+    assert dominator_score(None) == 50.0, "neutral default for a missing dominator should be 50.0"
     assert real_data_row["component_dominator"] > 50.0, (
         f"expected Emmett Johnson's real dominator component above the 50.0 neutral default, "
         f"got {real_data_row['component_dominator']}"

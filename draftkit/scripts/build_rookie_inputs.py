@@ -65,6 +65,7 @@ from draftkit.scripts.build_risk_variables import (  # noqa: E402
     compute_roster_crowding_tiers,
 )
 from draftkit.scripts.build_rookie_projections import PFR_TEAM_ALIASES  # noqa: E402
+from draftkit.scripts.college_backfill import apply_college_backfill  # noqa: E402
 
 DRAFT_PICKS_CSV = REPO_ROOT / "research" / "validation_v1" / "data" / "raw_draft_picks.csv"
 MASTER_CSV = REPO_ROOT / "data" / "processed" / "master_players.csv"
@@ -247,6 +248,8 @@ def build_rookie_inputs() -> pd.DataFrame:
         "roster_competition_tier",
         "college_dominator_final_year", "college_dominator_career", "breakout_age",
     ]].sort_values("draft_pick").reset_index(drop=True)
+    # Fill college inputs the hand-gathered dicts above don't cover (see college_backfill.py).
+    out = apply_college_backfill(out)
     return out
 
 
